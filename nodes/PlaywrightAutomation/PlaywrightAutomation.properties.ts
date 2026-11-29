@@ -161,7 +161,7 @@ export const playwrightNodeProperties: INodeProperties[] = [
                 operation: [ScriptOperation.Run],
             },
         },
-        description: 'Custom JavaScript code to execute. Has access to "page" and "context" objects.',
+        description: 'Custom JavaScript code to execute. Has access to "page", "context" and "credentials" objects (the last only when a Site Login credential is attached).',
     },
     {
         displayName: 'Session ID',

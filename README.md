@@ -119,7 +119,37 @@ The script's return value is included in the node output:
 
 ---
 
-## 📦 Installation
+## 🔐 Credentials
+
+The **Script** resource can sign in to a site without any secret touching the workflow, the
+execution data or a file on disk.
+
+1. In n8n open **Credentials → New → Playwright Site Login**. Fill **User ID**, **Password**
+   and, if the site needs more values, **Extra Fields** (one `name=value` per line, `#`
+   starts a comment). Create one credential per site, e.g. `UOB SG internet banking`.
+2. On the node set **Resource = Script**, **Operation = Run**, and pick that credential in
+   the **Credential to connect with** field. The field only appears for this resource and
+   operation, so it never clutters Session or Page nodes.
+3. Read it in the script as `credentials`:
+
+```js
+const { username, password } = credentials;
+await page.fill('input[placeholder="USERNAME"]', username);
+await page.fill('input[placeholder="PASSWORD"]', password);
+// Never return the values - only prove they arrived:
+return { filled: ['username', 'password'], lengths: { username: username.length, password: password.length } };
+```
+
+`credentials.fields` holds `username`, `password` and every extra pair by key. When no
+credential is attached, `credentials` is `undefined` and the script runs as before - existing
+workflows are unaffected.
+
+Why this is safer than a file: n8n encrypts the credential with the instance encryption key
+(`N8N_ENCRYPTION_KEY` or `N8N_ENCRYPTION_KEY_FILE`) and decrypts it in memory for the run, so
+the value never appears in the workflow JSON, in node output, or in `execution_data`. Keep the
+same discipline as with a file: **do not return the secret from the script**, and keep
+"Save manual executions" off for workflows that use it.
+
 
 ### n8n Community Nodes
 1. Go to **Settings** → **Community Nodes**

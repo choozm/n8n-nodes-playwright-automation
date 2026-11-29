@@ -36,7 +36,9 @@
 	"n8n": {
 		"n8nNodesApiVersion": 1,
 		"strict": false,
-		"credentials": [],
+		"credentials": [
+			"dist/credentials/PlaywrightSiteLoginApi.credentials.js"
+		],
 		"nodes": [
 			"dist/nodes/PlaywrightAutomation/PlaywrightAutomation.node.js"
 		]

@@ -14,7 +14,7 @@ import { ScriptController } from './controllers/ScriptController';
 import { SessionController } from './controllers/SessionController';
 import { playwrightNodeProperties } from './PlaywrightAutomation.properties';
 import { PlaywrightManager } from './PlaywrightManager';
-import { ResourceType } from './types';
+import { ResourceType, ScriptOperation } from './types';
 
 
 export class PlaywrightAutomation implements INodeType {
@@ -31,6 +31,18 @@ export class PlaywrightAutomation implements INodeType {
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
 		properties: playwrightNodeProperties,
+		credentials: [
+			{
+				name: 'playwrightSiteLoginApi',
+				required: false,
+				displayOptions: {
+					show: {
+						resource: [ResourceType.Script],
+						operation: [ScriptOperation.Run],
+					},
+				},
+			},
+		],
 		usableAsTool: undefined,
 	};
 
