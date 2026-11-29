@@ -1,10 +1,34 @@
 import { NodeOperationError, type IDataObject, type IExecuteFunctions, type INodeExecutionData } from 'n8n-workflow';
 
-import { runScript } from '../actions/script';
+import { parseExtraFields, runScript, type ISiteCredentialValues } from '../actions/script';
 import { PlaywrightManager } from '../PlaywrightManager';
 import { ScriptOperation, type ActionResult } from '../types';
 
 import { type IController } from './IController';
+
+/**
+ * Resolve the optional `playwrightSiteLoginApi` credential. A node without one keeps working:
+ * `getCredentials` throws when nothing is attached, and the script then sees `undefined`.
+ */
+async function resolveSiteCredentials(
+    executeFunctions: IExecuteFunctions,
+): Promise<ISiteCredentialValues | undefined> {
+    let raw: IDataObject;
+    try {
+        raw = await executeFunctions.getCredentials<IDataObject>('playwrightSiteLoginApi');
+    } catch {
+        return undefined;
+    }
+
+    const username = typeof raw.username === 'string' ? raw.username : '';
+    const password = typeof raw.password === 'string' ? raw.password : '';
+
+    return {
+        username,
+        password,
+        fields: { username, password, ...parseExtraFields(raw.extraFields) },
+    };
+}
 
 export class ScriptController implements IController {
     async execute(executeFunctions: IExecuteFunctions, itemIndex: number): Promise<INodeExecutionData> {
@@ -26,7 +50,8 @@ export class ScriptController implements IController {
         switch (operation) {
             case ScriptOperation.Run: {
                 const scriptCode = executeFunctions.getNodeParameter('scriptCode', itemIndex) as string;
-                result = await runScript(page, context, scriptCode);
+                const credentials = await resolveSiteCredentials(executeFunctions);
+                result = await runScript(page, context, scriptCode, credentials);
                 break;
             }
             default:
