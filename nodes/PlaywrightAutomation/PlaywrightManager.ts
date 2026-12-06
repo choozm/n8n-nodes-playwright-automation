@@ -1,4 +1,5 @@
 import { execFileSync } from 'child_process';
+import { randomUUID } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -10,7 +11,6 @@ import {
     type BrowserType,
     type Page
 } from 'playwright';
-import { v4 as uuidv4 } from 'uuid';
 
 import type { BrowserConfiguration } from './types/interfaces/BrowserConfiguration';
 import type { BrowserSession } from './types/interfaces/BrowserSession';
@@ -57,7 +57,7 @@ export class PlaywrightManager {
         const context = await browser.newContext();
         const page = await context.newPage();
 
-        const sessionId = uuidv4();
+        const sessionId = randomUUID();
         const session: BrowserSession = {
             id: sessionId,
             context,
