@@ -170,7 +170,7 @@ The node will **automatically download the required browser binaries** the first
 > **Using custom Docker image?**
 > We strongly recommend basing your image on the official Playwright image:
 > ```dockerfile
-> FROM mcr.microsoft.com/playwright:v1.58.0-noble
+> FROM mcr.microsoft.com/playwright:v1.65.2-noble
 > ```
 
 ### Manual Installation
@@ -219,8 +219,8 @@ This project includes a Docker setup optimized for development, running `npm run
 
 ### Configuration
 
-The provided `docker-compose.yml` uses a custom `Dockerfile` based on the official **Playwright Docker image** (`mcr.microsoft.com/playwright:v1.58.0-noble`).
-This ensures Node.js 22, all system dependencies, and required browsers are pre-installed and optimized.
+The provided `docker-compose.yml` uses a custom `Dockerfile` based on the official **Playwright Docker image** (`mcr.microsoft.com/playwright:v1.65.2-noble`).
+This ensures Node.js, all system dependencies, and required browsers are pre-installed and optimized.
 
 
 ---
