@@ -7,7 +7,7 @@ WORKDIR /app
 # tags the images in n8n-playwright/docker-compose.yml - bump both together.
 ARG N8N_VERSION=2.48.7
 #RUN npm install -g "n8n@${N8N_VERSION}" && npm ls -g n8n --depth=0
-RUN curl -fsSL https://get.n8n.io | sh -s -- --no-start --version ${N8N_VERSION}
+#RUN curl -fsSL https://get.n8n.io | sh -s -- --no-start --version ${N8N_VERSION}
 
 # Copy manifests first so dependency installation is cached between source changes
 COPY package.json package-lock.json ./
