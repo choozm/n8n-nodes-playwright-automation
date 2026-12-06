@@ -1,5 +1,6 @@
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import * as fs from 'fs';
+import * as path from 'path';
 
 import {
     chromium,
@@ -16,6 +17,9 @@ import type { BrowserSession } from './types/interfaces/BrowserSession';
 
 // Track which browsers have been verified/installed this session
 const verifiedBrowsers = new Set<string>();
+
+// Maximum time to wait for a browser download (5 minutes)
+const BROWSER_INSTALL_TIMEOUT_MS = 300000;
 
 export class PlaywrightManager {
     private static instance: PlaywrightManager | undefined;
@@ -130,12 +134,7 @@ export class PlaywrightManager {
         console.log(`🎭 Playwright: Browser "${browserName}" not found. Installing automatically...`);
 
         try {
-            // Use npx to run playwright install for the specific browser
-            execSync(`npx playwright install ${browserName}`, {
-                stdio: 'inherit',
-                encoding: 'utf-8',
-                timeout: 300000, // 5 minute timeout for download
-            });
+            this.installBrowser(browserName);
 
             // eslint-disable-next-line no-console
             console.log(`✅ Playwright: Browser "${browserName}" installed successfully.`);
@@ -148,6 +147,23 @@ export class PlaywrightManager {
                 `Error: ${errorMessage}`
             );
         }
+    }
+
+    /**
+     * Installs a browser with the CLI that ships inside the installed
+     * `playwright` package. Resolving the CLI from the package itself (instead
+     * of relying on `npx playwright`) guarantees the downloaded browser build
+     * matches the exact Playwright version this manager launches, even when
+     * another Playwright version is hoisted earlier in `node_modules/.bin`.
+     */
+    private installBrowser(browserName: string): void {
+        const playwrightPackageJson = require.resolve('playwright/package.json');
+        const playwrightCli = path.join(path.dirname(playwrightPackageJson), 'cli.js');
+
+        execFileSync(process.execPath, [playwrightCli, 'install', browserName], {
+            stdio: 'inherit',
+            timeout: BROWSER_INSTALL_TIMEOUT_MS,
+        });
     }
 
     private getBrowserType(type: string): BrowserType {
