@@ -10,6 +10,16 @@ import { navigate } from '../nodes/PlaywrightAutomation/actions/navigate';
 import { PlaywrightManager } from '../nodes/PlaywrightAutomation/PlaywrightManager';
 import { BrowserType } from '../nodes/PlaywrightAutomation/types';
 
+// Serve a deterministic page for every request so these tests never depend on
+// third-party content (example.com no longer ships an <h1>).
+const FIXTURE_HTML = `<!DOCTYPE html>
+<html lang="en">
+	<head><meta charset="utf-8" /><title>Example Domain</title></head>
+	<body><h1>Example Domain</h1></body>
+</html>`;
+
+const HTTP_OK = 200;
+
 describe('Playwright Automation Node Logic', () => {
 	const manager = PlaywrightManager.getInstance();
 	let sessionId: string;
@@ -31,6 +41,10 @@ describe('Playwright Automation Node Logic', () => {
 		expect(session.page).toBeDefined();
 		sessionId = session.id;
 		page = session.page;
+
+		await page.route('**/*', async (route) => {
+			await route.fulfill({ status: HTTP_OK, contentType: 'text/html', body: FIXTURE_HTML });
+		});
 	});
 
 	it('should navigate to example.com', async () => {
