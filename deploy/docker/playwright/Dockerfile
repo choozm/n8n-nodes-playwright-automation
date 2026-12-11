@@ -35,7 +35,7 @@ WORKDIR /app
 
 # Pin n8n: an unpinned install re-resolves `latest` whenever the build cache is
 # cold and can jump releases behind the runner's back.
-ARG N8N_VERSION=2.50.7
+ARG N8N_VERSION=2.50.9
 RUN npm install -g "n8n@${N8N_VERSION}" && npm ls -g n8n --depth=0
 
 # Copy manifests first so dependency installation is cached between source changes
@@ -49,7 +49,7 @@ RUN npm ci --ignore-scripts
 COPY . .
 
 # Copy entrypoint
-COPY docker-entrypoint.sh /usr/local/bin/
+COPY deploy/docker/playwright/entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 ENTRYPOINT ["docker-entrypoint.sh"]

@@ -1,6 +1,20 @@
+# Three packaging variants of the same node. Select one with --profile:
+#   docker compose --profile playwright up -d --build   # Variant A (dev / live reload)
+#   docker compose --profile n8n-v2     up -d --build   # Variant B (n8n 2.x debian)
+#   docker compose --profile n8n-v3     up -d --build   # Variant C (n8n 3.x debian)
+#
+# See deploy/docker/README.md for details.
 services:
-  n8n-playwright:
-    build: .
+  # Variant A — Playwright base image, n8n installed via npm (build at runtime, bind mount)
+  playwright:
+    profiles: ["playwright"]
+    build:
+      context: .
+      dockerfile: deploy/docker/playwright/Dockerfile
+      args:
+        NODE_VERSION: "24.23.0"
+        N8N_VERSION: "2.50.9"
+    image: n8n-nodes-playwright-automation:playwright-2.50.9
     container_name: n8n-playwright
     restart: unless-stopped
     ports:
@@ -17,9 +31,65 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-      - n8n_data:/root/.n8n
+      - n8n_data_playwright:/root/.n8n
     user: root
 
+  # Variant B — official n8n 2.x debian image with Playwright injected
+  n8n-v2:
+    profiles: ["n8n-v2"]
+    build:
+      context: .
+      dockerfile: deploy/docker/n8n/Dockerfile
+      args:
+        N8N_VERSION: "2.50.9"
+        PLAYWRIGHT_BROWSERS: "chromium"
+    image: n8n-nodes-playwright-automation:n8n-v2-2.50.9
+    container_name: n8n-playwright-v2
+    restart: unless-stopped
+    ports:
+      - "5679:5678"
+    environment:
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_WEBHOOK_URL=http://localhost:5679/
+      - NODE_FUNCTION_ALLOW_EXTERNAL=playwright
+      - N8N_COMMUNITY_PACKAGES_ENABLED=true
+      - GENERIC_TIMEZONE=Asia/Singapore
+      - TZ=Asia/Singapore
+    volumes:
+      - n8n_data_v2:/home/node/.n8n
+
+  # Variant C — official n8n 3.x debian image with Playwright injected
+  n8n-v3:
+    profiles: ["n8n-v3"]
+    build:
+      context: .
+      dockerfile: deploy/docker/n8n/Dockerfile
+      args:
+        N8N_VERSION: "3.6.1"
+        PLAYWRIGHT_BROWSERS: "chromium"
+    image: n8n-nodes-playwright-automation:n8n-v3-3.6.1
+    container_name: n8n-playwright-v3
+    restart: unless-stopped
+    ports:
+      - "5680:5678"
+    environment:
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_WEBHOOK_URL=http://localhost:5680/
+      - NODE_FUNCTION_ALLOW_EXTERNAL=playwright
+      - N8N_COMMUNITY_PACKAGES_ENABLED=true
+      - GENERIC_TIMEZONE=Asia/Singapore
+      - TZ=Asia/Singapore
+    volumes:
+      - n8n_data_v3:/home/node/.n8n
+
 volumes:
-  n8n_data:
+  n8n_data_playwright:
+    driver: local
+  n8n_data_v2:
+    driver: local
+  n8n_data_v3:
     driver: local
