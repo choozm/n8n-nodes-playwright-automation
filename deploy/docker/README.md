@@ -75,11 +75,11 @@ multi-stage:
    the runtime's glibc is never overwritten).
 2. `app` compiles the custom node and keeps a pruned `/pkg`.
 3. runtime (`n8nio/n8n:<ver>-debian`) copies `/deps` onto `/`, `/ms-playwright`,
-   and the built node to `/opt/n8n-nodes-playwright-automation`; sets
-   `N8N_CUSTOM_EXTENSIONS` + `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`, and runs
-   as the non-root `node` user. A small entrypoint links the baked package into
-   `~/.n8n/custom/node_modules` on start, so a mounted data volume can't hide it
-   (and image updates propagate via the link).
+   and the built node to `/opt/n8n-custom/node_modules/n8n-nodes-playwright-automation`;
+   sets `N8N_CUSTOM_EXTENSIONS=/opt/n8n-custom/node_modules` +
+   `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`, and runs as the non-root `node`
+   user. The node is loaded from `/opt` (outside the `~/.n8n` volume), so no
+   runtime copy is needed and volume permissions can't break startup.
 
 ## Komodo / registry deploy (build once, run from image)
 
@@ -139,5 +139,10 @@ Then trigger a build: merge to `dev`, run the `Docker Images` workflow manually
 - **Browsers not found:** confirm `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright` is set
   in the running container and `/ms-playwright` is owned by `node`.
 - **n8n doesn't show the node:** confirm
-  `N8N_CUSTOM_EXTENSIONS=/home/node/.n8n/custom/node_modules` and that
-  `n8n-nodes-playwright-automation/package.json` is present there.
+  `N8N_CUSTOM_EXTENSIONS=/opt/n8n-custom/node_modules` and that
+  `/opt/n8n-custom/node_modules/n8n-nodes-playwright-automation/package.json`
+  exists and is readable by `node`.
+- **`Permission denied` under `/home/node/.n8n` at startup:** the data volume is
+  owned by root. Fix once with
+  `docker run --rm -u 0 -v <volume>:/data alpine chown -R 1000:1000 /data`
+  (n8n itself writes there; the custom node no longer needs the volume).

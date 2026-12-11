@@ -66,32 +66,29 @@ RUN npm run build \
 
 # ---------------------------------------------------------------------------
 # 3) Runtime: official n8n Debian image + our additions. The Node 26 runtime
-#    (with n8n's precompiled native modules) is inherited; a small entrypoint
-#    wraps n8n's own to expose the custom node inside the data volume.
+#    (with n8n's precompiled native modules) is inherited. The custom node is
+#    loaded from /opt (outside the ~/.n8n volume), so no runtime copy is needed.
 # ---------------------------------------------------------------------------
 FROM n8nio/n8n:${N8N_VERSION}-debian AS runtime
 ARG N8N_VERSION
 
 USER root
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-    N8N_CUSTOM_EXTENSIONS=/home/node/.n8n/custom/node_modules \
+    N8N_CUSTOM_EXTENSIONS=/opt/n8n-custom/node_modules \
     NODE_FUNCTION_ALLOW_EXTERNAL=playwright
 
 COPY --from=pw /deps/ /
 COPY --from=pw /ms-playwright /ms-playwright
-COPY --from=app /pkg /opt/n8n-nodes-playwright-automation
 
-RUN chown -R node:node /opt/n8n-nodes-playwright-automation /ms-playwright
+# Load the custom node from a node_modules-style dir under /opt, i.e. outside the
+# ~/.n8n data volume. Nothing has to be copied into the (possibly root-owned)
+# volume at runtime, and image updates are picked up automatically.
+COPY --from=app /pkg /opt/n8n-custom/node_modules/n8n-nodes-playwright-automation
 
-# The custom node lives outside the data dir; the entrypoint links it into
-# ~/.n8n/custom/node_modules at start so a mounted volume can't shadow it.
-COPY deploy/docker/n8n/entrypoint.sh /usr/local/bin/n8n-pw-entrypoint.sh
-RUN chmod +x /usr/local/bin/n8n-pw-entrypoint.sh
+RUN chown -R node:node /opt/n8n-custom /ms-playwright
 
 USER node
 EXPOSE 5678
-
-ENTRYPOINT ["tini", "--", "/usr/local/bin/n8n-pw-entrypoint.sh"]
 
 LABEL org.opencontainers.image.title="n8n-nodes-playwright-automation (n8n ${N8N_VERSION})" \
       org.opencontainers.image.source="https://github.com/choozm/n8n-nodes-playwright-automation" \
