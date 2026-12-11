@@ -19,30 +19,31 @@ baked in at build time, and n8n starts from the official image's own entrypoint.
 
 ## Build / run
 
-All commands run from the repo root (build context is `.`).
+Versions come from `deploy/docker/versions.env` (single source of truth). Pass it
+to Compose with `--env-file`:
 
 ```bash
-# Variant A — dev image (live reload)
-docker compose --profile playwright up -d --build     # http://localhost:5678
+# Variant A — dev image (reload)
+docker compose --env-file deploy/docker/versions.env --profile playwright up -d --build   # :5678
 
 # Variant B — n8n 2.x production image
-docker compose --profile n8n-v2 up -d --build         # http://localhost:5679
+docker compose --env-file deploy/docker/versions.env --profile n8n-v2 up -d --build       # :5679
 
 # Variant C — n8n 3.x production image
-docker compose --profile n8n-v3 up -d --build         # http://localhost:5680
+docker compose --env-file deploy/docker/versions.env --profile n8n-v3 up -d --build       # :5680
 ```
 
-Build without running (mirrors the CI matrix):
+Build without running (mirrors the CI matrix). `build-args.sh` prints the build
+args from `versions.env`:
 
 ```bash
-docker build -f deploy/docker/playwright/Dockerfile \
-  --build-arg NODE_VERSION=24.23.0 --build-arg N8N_VERSION=2.50.9 -t n8n-pw:playwright .
+sh deploy/docker/build-args.sh playwright   # NODE_VERSION=… N8N_VERSION=… PLAYWRIGHT_VERSION=…
+sh deploy/docker/build-args.sh n8n-v2
+sh deploy/docker/build-args.sh n8n-v3
 
-docker build -f deploy/docker/n8n/Dockerfile \
-  --build-arg N8N_VERSION=2.50.9 -t n8n-pw:n8n-v2 .
-
-docker build -f deploy/docker/n8n/Dockerfile \
-  --build-arg N8N_VERSION=3.6.1 -t n8n-pw:n8n-v3 .
+# feed them to docker build (example: n8n-v2)
+args=$(sh deploy/docker/build-args.sh n8n-v2 | sed 's/^/--build-arg /' | tr '\n' ' ')
+docker build -f deploy/docker/n8n/Dockerfile $args -t n8n-pw:n8n-v2 .
 ```
 
 Each variant uses its own named data volume (`n8n_data_playwright`,
@@ -50,12 +51,16 @@ Each variant uses its own named data volume (`n8n_data_playwright`,
 
 ## Build args
 
-| Arg | Dockerfile | Default | Notes |
-|---|---|---|---|
-| `NODE_VERSION` | `playwright` | `24.23.0` | Node tarball pin (n8n 2.x needs Node 24 — no Node 26 kafka prebuild) |
-| `N8N_VERSION` | both | `2.50.9` | For `n8n`, also selects the `-debian` base tag |
-| `PLAYWRIGHT_VERSION` | `n8n` | `1.65.2` | Must match `package.json`'s `playwright` pin |
-| `PLAYWRIGHT_BROWSERS` | `n8n` | `chromium` | Space separated: `chromium firefox webkit` |
+All values live in `deploy/docker/versions.env` — the single source of truth for
+Compose and CI (no version defaults are baked into the Dockerfiles).
+
+| versions.env key | Used by | Notes |
+|---|---|---|
+| `PLAYWRIGHT_VERSION` | all | Also selects the Variant A base tag `mcr.microsoft.com/playwright:v<ver>-noble`; must equal `package.json` → `dependencies.playwright` (CI enforces it) |
+| `PLAYWRIGHT_BROWSERS` | `n8n` | Space separated: `chromium` / `firefox` / `webkit` |
+| `NODE_VERSION` | `playwright` | Node tarball pin (n8n 2.x needs Node 24 — no Node 26 kafka prebuild) |
+| `N8N_VERSION_PLAYWRIGHT` | `playwright` | npm `n8n@<ver>` |
+| `N8N_VERSION_N8N_V2` / `N8N_VERSION_N8N_V3` | `n8n` | selects `n8nio/n8n:<ver>-debian` |
 
 ## How `n8n` injects Playwright into the hardened base
 
@@ -110,12 +115,21 @@ vars `N8N_PW_IMAGE`, `N8N_PW_PORT`, `N8N_PW_WEBHOOK_URL`, `GENERIC_TIMEZONE`, `T
 
 
 
-- **Variant A:** update `NODE_VERSION` / `N8N_VERSION` in
-  `playwright/Dockerfile` (and the `playwright` service args in
-  `docker-compose.yml`).
-- **Variants B/C:** `N8N_VERSION` selects the base tag. Update the
-  `n8n-v2` / `n8n-v3` args in both `docker-compose.yml` and
-  `.github/workflows/docker-images.yml`, and keep the `image:` tags in step.
+## Bumping versions
+
+Everything is pinned in **`deploy/docker/versions.env`** — edit one line there
+and rebuild:
+
+- **n8n:** bump `N8N_VERSION_PLAYWRIGHT`, `N8N_VERSION_N8N_V2`, or
+  `N8N_VERSION_N8N_V3` (confirm the `n8nio/n8n:<ver>-debian` tag exists).
+- **Playwright:** bump `PLAYWRIGHT_VERSION`, then run
+  `npm install playwright@<ver>` so `package.json` + `package-lock.json` match.
+  The `docker-images` workflow fails if `PLAYWRIGHT_VERSION` ≠ `package.json`'s
+  `playwright`; the Variant A base tag follows `PLAYWRIGHT_VERSION` automatically.
+- **Node (Variant A):** bump `NODE_VERSION`.
+
+Then trigger a build: merge to `dev`, run the `Docker Images` workflow manually
+(`workflow_dispatch`), or push an `img-v*` tag.
 
 ## Troubleshooting
 

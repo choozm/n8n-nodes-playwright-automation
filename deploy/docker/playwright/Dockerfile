@@ -1,4 +1,6 @@
-FROM mcr.microsoft.com/playwright:v1.65.2-noble
+# Version pins come from deploy/docker/versions.env (single source of truth).
+ARG PLAYWRIGHT_VERSION
+FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble
 
 # The Playwright image tracks the newest Node (26.x as of 1.65.2), but n8n's
 # native dependency chain (@confluentinc/kafka-javascript via n8n-nodes-base)
@@ -11,7 +13,7 @@ FROM mcr.microsoft.com/playwright:v1.65.2-noble
 # still reports it as "already the newest version", leaving the pin unapplied.
 # /opt/node/bin comes first on PATH, so node, npm and `npm -g` gains (n8n) all
 # resolve to the pinned version.
-ARG NODE_VERSION=24.23.0
+ARG NODE_VERSION
 ENV PATH=/opt/node/bin:$PATH
 RUN set -eux; \
     arch="$(dpkg --print-architecture)"; \
@@ -35,7 +37,7 @@ WORKDIR /app
 
 # Pin n8n: an unpinned install re-resolves `latest` whenever the build cache is
 # cold and can jump releases behind the runner's back.
-ARG N8N_VERSION=2.50.9
+ARG N8N_VERSION
 RUN npm install -g "n8n@${N8N_VERSION}" && npm ls -g n8n --depth=0
 
 # Copy manifests first so dependency installation is cached between source changes

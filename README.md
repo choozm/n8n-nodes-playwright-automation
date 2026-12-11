@@ -202,13 +202,13 @@ same source produces three variants from the single `dev` trunk:
 ```bash
 # Variant A — dev image (live reload via bind mount) → http://localhost:5678
 npm run dev:docker
-#   or: docker compose --profile playwright up -d --build
+#   or: docker compose --env-file deploy/docker/versions.env --profile playwright up -d --build
 
 # Variant B — n8n 2.x production image → http://localhost:5679
-docker compose --profile n8n-v2 up -d --build
+docker compose --env-file deploy/docker/versions.env --profile n8n-v2 up -d --build
 
 # Variant C — n8n 3.x production image → http://localhost:5680
-docker compose --profile n8n-v3 up -d --build
+docker compose --env-file deploy/docker/versions.env --profile n8n-v3 up -d --build
 ```
 
 Each variant keeps its own named data volume. See
