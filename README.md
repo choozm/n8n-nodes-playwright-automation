@@ -183,45 +183,38 @@ npm install n8n-nodes-playwright-automation
 ---
 
 ## 🐳 Docker Support
+
 > [!TIP]
-> **Why use our Docker setup?**
->
-> Our Docker image is pre-configured with all the necessary system dependencies and libraries required for Playwright to run correctly.
->
-> **If you use a different n8n image, you will likely run into issues** unless you manually install all the required libraries for headless browsers.
+> Docker images ship with Playwright's system libraries and browser binaries
+> pre-installed, so you don't have to set them up yourself.
 
-To run this node in Docker, we provide a `docker-compose.yml` file that:
-1. Installs all required Playwright browser dependencies
-2. Mounts the built node code into n8n
-3. Persists n8n data
+Container packaging lives under [`deploy/docker/`](deploy/docker/README.md). The
+same source produces three variants from the single `dev` trunk:
 
-### Quick Start (Development Mode)
+| Variant | Base image | n8n | Playwright | Use |
+|---|---|---|---|---|
+| `playwright` | `mcr.microsoft.com/playwright:v1.65.2-noble` | npm `2.50.9` | baked into base | local dev (live reload) |
+| `n8n-v2` | `n8nio/n8n:2.50.9-debian` | image-provided | injected | production on n8n v2 |
+| `n8n-v3` | `n8nio/n8n:3.6.1-debian` | image-provided | injected | production on n8n v3 |
 
-This project includes a Docker setup optimized for development, running `npm run dev` inside a Node.js container with all Playwright dependencies pre-installed.
+### Quick Start
 
-1. **Start the Development Container**:
-   Using Docker directly:
-   ```bash
-   docker compose up -d --build
-   ```
+```bash
+# Variant A — dev image (live reload via bind mount) → http://localhost:5678
+npm run dev:docker
+#   or: docker compose --profile playwright up -d --build
 
-   **Alternative (Shorthand)**:
-   ```bash
-   npm run dev:docker
-   ```
-   This will build the image, install dependencies, and start n8n in development watch mode.
+# Variant B — n8n 2.x production image → http://localhost:5679
+docker compose --profile n8n-v2 up -d --build
 
-2. **Access n8n**:
-   Open [http://localhost:5678](http://localhost:5678) in your browser.
+# Variant C — n8n 3.x production image → http://localhost:5680
+docker compose --profile n8n-v3 up -d --build
+```
 
-3. **Development**:
-   The source code is mounted into the container. Changes to the code will automatically trigger a rebuild/restart of the node (handled by `n8n-node dev`).
-
-### Configuration
-
-The provided `docker-compose.yml` uses a custom `Dockerfile` based on the official **Playwright Docker image** (`mcr.microsoft.com/playwright:v1.65.2-noble`).
-This ensures Node.js, all system dependencies, and required browsers are pre-installed and optimized.
-
+Each variant keeps its own named data volume. See
+[`deploy/docker/README.md`](deploy/docker/README.md) for build arguments, browser
+selection, how Playwright is injected into the hardened n8n Debian base, and
+troubleshooting.
 
 ---
 
