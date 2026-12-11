@@ -1,18 +1,13 @@
 {
-  "id": 12165853,
-  "name": "branch-protection",
+  "name": "dev-protection",
   "target": "branch",
-  "source_type": "Repository",
-  "source": "shhadi/n8n-nodes-playwright-automation",
   "enforcement": "active",
   "conditions": {
     "ref_name": {
-      "exclude": [],
       "include": [
-        "refs/heads/main",
-        "~DEFAULT_BRANCH",
-        "refs/heads/develop"
-      ]
+        "refs/heads/dev"
+      ],
+      "exclude": []
     }
   },
   "rules": [
@@ -21,6 +16,9 @@
     },
     {
       "type": "non_fast_forward"
+    },
+    {
+      "type": "update"
     },
     {
       "type": "pull_request",
@@ -32,7 +30,6 @@
         "require_last_push_approval": true,
         "required_review_thread_resolution": true,
         "allowed_merge_methods": [
-          "merge",
           "squash",
           "rebase"
         ]
@@ -40,9 +37,6 @@
     },
     {
       "type": "required_linear_history"
-    },
-    {
-      "type": "update"
     },
     {
       "type": "code_scanning",
@@ -54,12 +48,6 @@
             "alerts_threshold": "errors"
           }
         ]
-      }
-    },
-    {
-      "type": "code_quality",
-      "parameters": {
-        "severity": "errors"
       }
     }
   ],
