@@ -11,12 +11,12 @@
 #   * stage `app` -> compile the custom node and keep a pruned runtime package;
 #   * runtime     -> the official n8n image, plus /deps, browsers and the node.
 #
-# Build args:
-#   N8N_VERSION          n8n release (selects the -debian base tag), e.g. 2.50.9 or 3.6.1
+# Build args (values come from deploy/docker/versions.env):
+#   N8N_VERSION          n8n release (selects the -debian base tag)
 #   PLAYWRIGHT_VERSION   must match package.json's playwright pin
 #   PLAYWRIGHT_BROWSERS  space separated: chromium (default) / firefox / webkit
-ARG N8N_VERSION=2.50.9
-ARG PLAYWRIGHT_VERSION=1.65.2
+ARG N8N_VERSION
+ARG PLAYWRIGHT_VERSION
 ARG PLAYWRIGHT_BROWSERS=chromium
 
 # ---------------------------------------------------------------------------

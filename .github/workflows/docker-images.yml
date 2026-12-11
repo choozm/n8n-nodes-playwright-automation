@@ -1,6 +1,7 @@
 name: Docker Images
 
 # Builds the three container packaging variants from a single source tree.
+# Versions come from deploy/docker/versions.env (resolved via build-args.sh).
 # PRs build only (validation); pushes to `dev` / `img-v*` tags also publish to GHCR.
 
 on:
@@ -45,24 +46,32 @@ jobs:
         include:
           - variant: playwright
             dockerfile: deploy/docker/playwright/Dockerfile
-            args: |
-              NODE_VERSION=24.23.0
-              N8N_VERSION=2.50.9
           - variant: n8n-v2
             dockerfile: deploy/docker/n8n/Dockerfile
-            args: |
-              N8N_VERSION=2.50.9
-              PLAYWRIGHT_VERSION=1.65.2
-              PLAYWRIGHT_BROWSERS=chromium
           - variant: n8n-v3
             dockerfile: deploy/docker/n8n/Dockerfile
-            args: |
-              N8N_VERSION=3.6.1
-              PLAYWRIGHT_VERSION=1.65.2
-              PLAYWRIGHT_BROWSERS=chromium
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Verify Playwright pin matches package.json
+        run: |
+          set -eu
+          . deploy/docker/versions.env
+          pkg="$(node -p "require('./package.json').dependencies.playwright")"
+          if [ "$pkg" != "$PLAYWRIGHT_VERSION" ]; then
+            echo "::error::playwright mismatch: package.json=$pkg versions.env=$PLAYWRIGHT_VERSION"
+            exit 1
+          fi
+
+      - name: Resolve build args
+        id: buildargs
+        run: |
+          {
+            echo "args<<EOF"
+            sh deploy/docker/build-args.sh "${{ matrix.variant }}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -89,7 +98,7 @@ jobs:
         with:
           context: .
           file: ${{ matrix.dockerfile }}
-          build-args: ${{ matrix.args }}
+          build-args: ${{ steps.buildargs.outputs.args }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
