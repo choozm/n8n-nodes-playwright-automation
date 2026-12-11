@@ -69,10 +69,12 @@ multi-stage:
    the newly added package files** into `/deps` (diffing `dpkg` before/after, so
    the runtime's glibc is never overwritten).
 2. `app` compiles the custom node and keeps a pruned `/pkg`.
-3. runtime (`n8nio/n8n:<ver>-debian`) copies `/deps` onto `/`, `/ms-playwright`
-   and `/pkg` into `~/.n8n/custom/node_modules`, sets
+3. runtime (`n8nio/n8n:<ver>-debian`) copies `/deps` onto `/`, `/ms-playwright`,
+   and the built node to `/opt/n8n-nodes-playwright-automation`; sets
    `N8N_CUSTOM_EXTENSIONS` + `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`, and runs
-   as the non-root `node` user.
+   as the non-root `node` user. A small entrypoint links the baked package into
+   `~/.n8n/custom/node_modules` on start, so a mounted data volume can't hide it
+   (and image updates propagate via the link).
 
 ## Komodo / registry deploy (build once, run from image)
 

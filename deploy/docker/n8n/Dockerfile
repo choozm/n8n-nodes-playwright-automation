@@ -65,8 +65,9 @@ RUN npm run build \
  && cp -a dist package.json node_modules /pkg
 
 # ---------------------------------------------------------------------------
-# 3) Runtime: official n8n Debian image + our additions. Entrypoint/CMD and the
-#    Node 26 runtime (with n8n's precompiled native modules) are inherited.
+# 3) Runtime: official n8n Debian image + our additions. The Node 26 runtime
+#    (with n8n's precompiled native modules) is inherited; a small entrypoint
+#    wraps n8n's own to expose the custom node inside the data volume.
 # ---------------------------------------------------------------------------
 FROM n8nio/n8n:${N8N_VERSION}-debian AS runtime
 ARG N8N_VERSION
@@ -78,12 +79,19 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
 
 COPY --from=pw /deps/ /
 COPY --from=pw /ms-playwright /ms-playwright
-COPY --from=app /pkg /home/node/.n8n/custom/node_modules/n8n-nodes-playwright-automation
+COPY --from=app /pkg /opt/n8n-nodes-playwright-automation
 
-RUN chown -R node:node /home/node/.n8n/custom /ms-playwright
+RUN chown -R node:node /opt/n8n-nodes-playwright-automation /ms-playwright
+
+# The custom node lives outside the data dir; the entrypoint links it into
+# ~/.n8n/custom/node_modules at start so a mounted volume can't shadow it.
+COPY deploy/docker/n8n/entrypoint.sh /usr/local/bin/n8n-pw-entrypoint.sh
+RUN chmod +x /usr/local/bin/n8n-pw-entrypoint.sh
 
 USER node
 EXPOSE 5678
+
+ENTRYPOINT ["tini", "--", "/usr/local/bin/n8n-pw-entrypoint.sh"]
 
 LABEL org.opencontainers.image.title="n8n-nodes-playwright-automation (n8n ${N8N_VERSION})" \
       org.opencontainers.image.source="https://github.com/choozm/n8n-nodes-playwright-automation" \
