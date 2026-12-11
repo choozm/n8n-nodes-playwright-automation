@@ -11,7 +11,7 @@
       "include": [
         "refs/heads/main",
         "~DEFAULT_BRANCH",
-        "refs/heads/dev"
+        "refs/heads/develop"
       ]
     }
   },

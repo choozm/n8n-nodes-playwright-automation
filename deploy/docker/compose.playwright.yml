@@ -1,0 +1,31 @@
+# Variant A — Playwright-base image, n8n installed via npm.
+#
+# Image-based deploy for CI / Komodo: no build context and no compose profile.
+# A Komodo Stack points file_paths at this file; a Komodo Build (or the
+# docker-images.yml workflow) publishes the image.
+#
+# Note: Variant A rebuilds the node at container start (it is the dev image).
+# For production deployments prefer compose.n8n-v2.yml / compose.n8n-v3.yml.
+services:
+  n8n:
+    image: ${N8N_PW_IMAGE:-ghcr.io/choozm/n8n-nodes-playwright-automation:playwright}
+    container_name: n8n-playwright
+    restart: unless-stopped
+    ports:
+      - "${N8N_PW_PORT:-5678}:5678"
+    environment:
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_WEBHOOK_URL=${N8N_PW_WEBHOOK_URL:-http://localhost:5678/}
+      - NODE_FUNCTION_ALLOW_EXTERNAL=playwright
+      - N8N_COMMUNITY_PACKAGES_ENABLED=true
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-Asia/Singapore}
+      - TZ=${TZ:-Asia/Singapore}
+    volumes:
+      - n8n_data_playwright:/root/.n8n
+    user: root
+
+volumes:
+  n8n_data_playwright:
+    driver: local

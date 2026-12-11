@@ -214,7 +214,8 @@ docker compose --profile n8n-v3 up -d --build
 Each variant keeps its own named data volume. See
 [`deploy/docker/README.md`](deploy/docker/README.md) for build arguments, browser
 selection, how Playwright is injected into the hardened n8n Debian base, and
-troubleshooting.
+troubleshooting. For registry / Komodo deploys, use the image-based
+`deploy/docker/compose.<variant>.yml` files (no build, no profiles).
 
 ---
 

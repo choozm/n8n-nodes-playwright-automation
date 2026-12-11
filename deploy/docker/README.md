@@ -74,7 +74,39 @@ multi-stage:
    `N8N_CUSTOM_EXTENSIONS` + `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`, and runs
    as the non-root `node` user.
 
-## Bumping versions
+## Komodo / registry deploy (build once, run from image)
+
+The `compose.<variant>.yml` files are **image-based** — no `build:`, no
+`profiles:`. Point a Komodo **Stack** at one of them and let a Komodo **Build**
+(or the `docker-images.yml` workflow) publish the image. The Build's `image_tag`
+must equal the tag the compose file references (`playwright`, `n8n-v2`, `n8n-v3`).
+
+Builds (Komodo `[[build]]`, Dockerfile-based — profile is irrelevant here):
+
+| Variant | `dockerfile_path` | `image_tag` | `build_args` |
+|---|---|---|---|
+| A | `deploy/docker/playwright/Dockerfile` | `playwright` | `NODE_VERSION=24.23.0`, `N8N_VERSION=2.50.9` |
+| B | `deploy/docker/n8n/Dockerfile` | `n8n-v2` | `N8N_VERSION=2.50.9`, `PLAYWRIGHT_VERSION=1.65.2`, `PLAYWRIGHT_BROWSERS=chromium` |
+| C | `deploy/docker/n8n/Dockerfile` | `n8n-v3` | `N8N_VERSION=3.6.1`, `PLAYWRIGHT_VERSION=1.65.2`, `PLAYWRIGHT_BROWSERS=chromium` |
+
+Stacks (one per variant) — `file_paths` points at the image-based compose; no
+`COMPOSE_PROFILES` is needed for these files:
+
+| Variant | `file_paths` | Port | Volume |
+|---|---|---|---|
+| A | `deploy/docker/compose.playwright.yml` | `5678` | `n8n_data_playwright` |
+| B | `deploy/docker/compose.n8n-v2.yml` | `5679` | `n8n_data_v2` |
+| C | `deploy/docker/compose.n8n-v3.yml` | `5680` | `n8n_data_v3` |
+
+Override the image / port / webhook / timezone per stack with the compose env
+vars `N8N_PW_IMAGE`, `N8N_PW_PORT`, `N8N_PW_WEBHOOK_URL`, `GENERIC_TIMEZONE`, `TZ`.
+
+> The root `docker-compose.yml` (profile + local build) is for local/dev use.
+> For Komodo, prefer these image-based files so the build happens once in a Build
+> rather than on the deployment host. The profile route only applies to the root
+> compose file via `COMPOSE_PROFILES` in the Stack environment.
+
+
 
 - **Variant A:** update `NODE_VERSION` / `N8N_VERSION` in
   `playwright/Dockerfile` (and the `playwright` service args in
