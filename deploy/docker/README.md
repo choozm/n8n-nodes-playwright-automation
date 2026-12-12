@@ -17,6 +17,10 @@ build them with a GitHub Actions matrix — there is no separate `docker` branch
 live reload). `n8n-v2` / `n8n-v3` are production images: the node is compiled and
 baked in at build time, and n8n starts from the official image's own entrypoint.
 
+> CI (`.github/workflows/docker-images.yml`) builds **only `n8n-v3`** by default.
+> `playwright` and `n8n-v2` remain available for local builds — re-add them to the
+> workflow matrix if you need them built/published again.
+
 ## Build / run
 
 Versions come from `deploy/docker/versions.env` (single source of truth). Pass it
