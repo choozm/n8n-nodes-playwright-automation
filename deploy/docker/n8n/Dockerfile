@@ -84,11 +84,15 @@ COPY --from=pw /ms-playwright /ms-playwright
 # ~/.n8n data volume. Nothing has to be copied into the (possibly root-owned)
 # volume at runtime, and image updates are picked up automatically.
 COPY --from=app /pkg /opt/n8n-custom/node_modules/n8n-nodes-playwright-automation
+COPY deploy/docker/n8n/start-n8n.sh /usr/local/bin/start-n8n.sh
 
-RUN chown -R node:node /opt/n8n-custom /ms-playwright
+RUN chmod +x /usr/local/bin/start-n8n.sh \
+ && command -v Xvfb >/dev/null 2>&1 \
+ && chown -R node:node /opt/n8n-custom /ms-playwright
 
 USER node
 EXPOSE 5678
+ENTRYPOINT ["tini", "--", "/usr/local/bin/start-n8n.sh"]
 
 LABEL org.opencontainers.image.title="n8n-nodes-playwright-automation (n8n ${N8N_VERSION})" \
       org.opencontainers.image.source="https://github.com/choozm/n8n-nodes-playwright-automation" \
