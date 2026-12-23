@@ -85,6 +85,20 @@ multi-stage:
    user. The node is loaded from `/opt` (outside the `~/.n8n` volume), so no
    runtime copy is needed and volume permissions can't break startup.
 
+## Headed Chromium / Xvfb
+
+The `n8n` variants start a container-local Xvfb display before n8n through
+`/usr/local/bin/start-n8n.sh`. The wrapper exports `DISPLAY=:99` by default and
+runs:
+
+```text
+Xvfb :99 -screen 0 1280x720x24 -nolisten tcp
+```
+
+Set `N8N_START_XVFB=false` to disable it. No VNC server is included; this is
+intended for workflows that need a headed Chromium while device approval stays
+on the phone. The `n8n-v3` compose file also sets `shm_size: 512m` for Chromium.
+
 ## Komodo / registry deploy (build once, run from image)
 
 The `compose.<variant>.yml` files are **image-based** — no `build:`, no

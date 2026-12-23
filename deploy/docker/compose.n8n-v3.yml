@@ -19,6 +19,7 @@ services:
       - N8N_COMMUNITY_PACKAGES_ENABLED=true
       - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-Asia/Singapore}
       - TZ=${TZ:-Asia/Singapore}
+    shm_size: 512m
     volumes:
       - n8n_data_v3:/home/node/.n8n
 
