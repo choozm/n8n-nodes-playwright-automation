@@ -2,7 +2,7 @@
 ARG PLAYWRIGHT_VERSION
 FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble
 
-# The Playwright image tracks the newest Node (26.x as of 1.65.2), but n8n's
+# The Playwright image tracks the newest Node (26.x as of 1.66.1), but n8n's
 # native dependency chain (@confluentinc/kafka-javascript via n8n-nodes-base)
 # ships no prebuilt binary for Node 26 (ABI v147), so a global n8n install would
 # fall back to compiling from source and fail on `not found: make`. n8n requires

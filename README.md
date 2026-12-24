@@ -170,7 +170,7 @@ The node will **automatically download the required browser binaries** the first
 > **Using custom Docker image?**
 > We strongly recommend basing your image on the official Playwright image:
 > ```dockerfile
-> FROM mcr.microsoft.com/playwright:v1.65.2-noble
+> FROM mcr.microsoft.com/playwright:v1.66.1-noble
 > ```
 
 ### Manual Installation
@@ -193,9 +193,9 @@ same source produces three variants from the single `dev` trunk:
 
 | Variant | Base image | n8n | Playwright | Use |
 |---|---|---|---|---|
-| `playwright` | `mcr.microsoft.com/playwright:v1.65.2-noble` | npm `2.50.9` | baked into base | local dev (live reload) |
+| `playwright` | `mcr.microsoft.com/playwright:v1.66.1-noble` | npm `2.50.9` | baked into base | local dev (live reload) |
 | `n8n-v2` | `n8nio/n8n:2.50.9-debian` | image-provided | injected | production on n8n v2 |
-| `n8n-v3` | `n8nio/n8n:3.6.1-debian` | image-provided | injected | production on n8n v3 |
+| `n8n-v3` | `n8nio/n8n:3.7.5-debian` | image-provided | injected | production on n8n v3 |
 
 ### Quick Start
 

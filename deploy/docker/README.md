@@ -9,9 +9,9 @@ build them with a GitHub Actions matrix — there is no separate `docker` branch
 
 | Variant | Dockerfile | Base image | n8n | Playwright |
 |---|---|---|---|---|
-| `playwright` | `playwright/Dockerfile` | `mcr.microsoft.com/playwright:v1.65.2-noble` | installed via npm (`2.50.9`, Node 24) | baked into the base |
+| `playwright` | `playwright/Dockerfile` | `mcr.microsoft.com/playwright:v1.66.1-noble` | installed via npm (`2.50.9`, Node 24) | baked into the base |
 | `n8n-v2` | `n8n/Dockerfile` | `n8nio/n8n:2.50.9-debian` | image-provided | injected (multi-stage) |
-| `n8n-v3` | `n8n/Dockerfile` | `n8nio/n8n:3.6.1-debian` | image-provided | injected (multi-stage) |
+| `n8n-v3` | `n8n/Dockerfile` | `n8nio/n8n:3.7.5-debian` | image-provided | injected (multi-stage) |
 
 `playwright` is the development image (bind-mount + runtime `npm run build`,
 live reload). `n8n-v2` / `n8n-v3` are production images: the node is compiled and
@@ -111,8 +111,8 @@ Builds (Komodo `[[build]]`, Dockerfile-based — profile is irrelevant here):
 | Variant | `dockerfile_path` | `image_tag` | `build_args` |
 |---|---|---|---|
 | A | `deploy/docker/playwright/Dockerfile` | `playwright` | `NODE_VERSION=24.23.0`, `N8N_VERSION=2.50.9` |
-| B | `deploy/docker/n8n/Dockerfile` | `n8n-v2` | `N8N_VERSION=2.50.9`, `PLAYWRIGHT_VERSION=1.65.2`, `PLAYWRIGHT_BROWSERS=chromium` |
-| C | `deploy/docker/n8n/Dockerfile` | `n8n-v3` | `N8N_VERSION=3.6.1`, `PLAYWRIGHT_VERSION=1.65.2`, `PLAYWRIGHT_BROWSERS=chromium` |
+| B | `deploy/docker/n8n/Dockerfile` | `n8n-v2` | `N8N_VERSION=2.50.9`, `PLAYWRIGHT_VERSION=1.66.1`, `PLAYWRIGHT_BROWSERS=chromium` |
+| C | `deploy/docker/n8n/Dockerfile` | `n8n-v3` | `N8N_VERSION=3.7.5`, `PLAYWRIGHT_VERSION=1.66.1`, `PLAYWRIGHT_BROWSERS=chromium` |
 
 Stacks (one per variant) — `file_paths` points at the image-based compose; no
 `COMPOSE_PROFILES` is needed for these files:
